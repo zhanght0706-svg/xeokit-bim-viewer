@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>xeokit BIM Viewer</title>
     <link rel="stylesheet" href="./lib/fontawesome-free-5.11.2-web/css/all.min.css" type="text/css" />
@@ -14,11 +14,14 @@
 <body>
     <input type="checkbox" id="explorer_toggle" />
     <label for="explorer_toggle" class="xeokit-i18n explorer_toggle_label xeokit-btn fas fa-2x fa-sitemap"
+        role="button" tabindex="0" aria-label="切换模型目录" aria-controls="myExplorer"
         data-xeokit-i18ntip="toolbar.toggleExplorer" data-tippy-content="Toggle explorer"></label>
     <input type="checkbox" id="inspector_toggle" />
     <label id="inspector_toggle_label" for="inspector_toggle"
         class="xeokit-i18n inspector_toggle_label xeokit-btn fas fa-info-circle fa-2x"
+        role="button" tabindex="0" aria-label="切换构件属性" aria-controls="myInspector"
         data-xeokit-i18ntip="toolbar.toggleProperties" data-tippy-content="Toggle properties"></label>
+    <button id="drawerBackdrop" aria-label="关闭面板" tabindex="-1"></button>
     <div id="myExplorer"></div>
     <div id="myToolbar"></div>
     <div id="myInspector"></div>
@@ -27,6 +30,8 @@
         <canvas id="myNavCubeCanvas"></canvas>
     </div>
 
+    <p id="mobileHelp">单指旋转 · 双指平移/缩放<br>长按构件查看属性</p>
+    <p id="viewerMessage" role="alert" hidden></p>
 </body>
 
 <!-- Tooltips libraries -->
@@ -38,10 +43,12 @@
     import { Server, BIMViewer, LocaleService } from "../dist/xeokit-bim-viewer.es.js";
 
     import { messages as localeMessages } from "../dist/messages.js";
+    import { configureMobileUI } from "./mobile.js";
 
     window.onload = function () {
 
         const requestParams = getRequestParams();
+        const mobileUI = configureMobileUI();
         const locale = requestParams.locale || "en";
         const projectId = requestParams.projectId;
 
@@ -50,12 +57,24 @@
         }
 
         const openExplorer = requestParams.openExplorer;
-        setExplorerOpen(openExplorer === "true");
+        setExplorerOpen(openExplorer === "true" && !mobileUI.isMobile());
 
         const enableEditModels = (requestParams.enableEditModels === "true");
 
         const server = new Server({
             dataDir: requestParams.dataDir || "./data"
+        });
+
+        const canvas = document.getElementById("myCanvas");
+        const probe = document.createElement("canvas").getContext("webgl2");
+        if (!probe) {
+            mobileUI.showError("当前浏览器无法启用 WebGL 2。请更新 Edge 后重试，或换用支持 WebGL 2 的设备。");
+            return;
+        }
+        probe.getExtension("WEBGL_lose_context")?.loseContext();
+        canvas.addEventListener("webglcontextlost", (event) => {
+            event.preventDefault();
+            mobileUI.showError("图形资源已中断。请关闭其他浏览器标签页，再刷新本页重新加载模型。");
         });
 
         const bimViewer = new BIMViewer(server, {
@@ -104,7 +123,10 @@
             "showSpaces": false, // Default
             "selectedGlowThrough": true,
             "highlightGlowThrough": true,
-            "dtxEnabled": true // Enable data texture scene representation for models - may be slow on low-spec GPUs
+            "dtxEnabled": !mobileUI.isMobile(),
+            "saoEnabled": !mobileUI.isMobile(),
+            "edgesEnabled": !mobileUI.isMobile(),
+            "scaleCanvasResolution": mobileUI.isMobile()
         });
 
         bimViewer.on("openExplorer", () => {
@@ -152,6 +174,7 @@
         },
             (errorMsg) => {
                 console.error(errorMsg);
+                mobileUI.showError("模型加载失败。请检查网络连接后刷新页面；如仍失败，请把本页完整网址和报错发给项目负责人。");
             });
 
         function watchHashParams() {
@@ -230,6 +253,7 @@
             const toggle = document.getElementById("explorer_toggle");
             if (toggle) {
                 toggle.checked = explorerOpen;
+                mobileUI.syncPanels(toggle);
             }
         }
 
@@ -237,6 +261,7 @@
             const toggle = document.getElementById("inspector_toggle");
             if (toggle) {
                 toggle.checked = inspectorOpen;
+                mobileUI.syncPanels(toggle);
             }
         }
 
