@@ -2,7 +2,7 @@
 html, body {
     height: 100%;
     background: #f2f2f2;
-    touch-action: none;
+    touch-action: auto;
 }
 
 body {
@@ -43,6 +43,7 @@ body {
 }
 
 #myCanvas {
+    touch-action: none;
     width: 100%;
     height: 100%;
     background: #f2f2f2;
@@ -53,6 +54,7 @@ body {
 }
 
 #myNavCubeCanvas {
+    touch-action: none;
     position: absolute;
     width: 200px;
     height: 200px;
@@ -229,5 +231,113 @@ body {
     --right: 0;
     right: 0;
     width: calc(100% - var(--left));
+}
+
+#drawerBackdrop, #mobileHelp { display: none; }
+
+#viewerMessage {
+    position: fixed;
+    z-index: 400000;
+    top: 140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(440px, calc(100% - 48px));
+    padding: 16px;
+    box-sizing: border-box;
+    border: 1px solid #b34731;
+    border-radius: 8px;
+    background: #fff5ef;
+    color: #6d2718;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+    html, body { height: 100%; height: 100dvh; overscroll-behavior: none; }
+    #myViewer {
+        top: 0;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 100%;
+        height: 100dvh;
+        transition: none;
+    }
+    #myToolbar {
+        top: calc(60px + env(safe-area-inset-top, 0px));
+        left: 0 !important;
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x;
+        pointer-events: auto;
+        scrollbar-width: thin;
+        transition: none;
+    }
+    #myToolbar .xeokit-toolbar {
+        width: max-content;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 6px 8px;
+    }
+    #myToolbar .xeokit-btn-group { margin: 0 !important; flex-shrink: 0; }
+    #myToolbar .xeokit-btn { min-width: 44px; min-height: 44px; font-size: 20px; padding: 8px; }
+    .explorer_toggle_label, .inspector_toggle_label {
+        position: fixed;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px;
+        font-size: 24px;
+        z-index: 100004;
+        transition: none;
+    }
+    #explorer_toggle + .explorer_toggle_label { left: max(8px, env(safe-area-inset-left, 0px)) !important; }
+    #inspector_toggle + .inspector_toggle_label { right: max(8px, env(safe-area-inset-right, 0px)) !important; }
+    #myExplorer, #myInspector {
+        box-sizing: border-box;
+        top: calc(60px + env(safe-area-inset-top, 0px));
+        height: calc(100% - 60px - env(safe-area-inset-top, 0px));
+        height: calc(100dvh - 60px - env(safe-area-inset-top, 0px));
+        width: min(360px, calc(100% - 32px));
+        padding: 8px 12px max(24px, env(safe-area-inset-bottom, 0px));
+        z-index: 100003;
+        overflow: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        transition: none;
+    }
+    #explorer_toggle:not(:checked) ~ #myExplorer { display: none; }
+    #inspector_toggle:not(:checked) ~ #myInspector { display: none; }
+    #explorer_toggle:checked ~ #myExplorer { left: 0; }
+    #inspector_toggle:checked ~ #myInspector { right: 0; }
+    #drawerBackdrop {
+        position: fixed;
+        inset: calc(60px + env(safe-area-inset-top, 0px)) 0 0;
+        z-index: 100002;
+        border: 0;
+        background: rgb(0 0 0 / 30%);
+    }
+    .mobile-panel-open #drawerBackdrop { display: block; }
+    #myNavCubeCanvas { width: 110px; height: 110px; bottom: env(safe-area-inset-bottom, 0px); }
+    #mobileHelp {
+        display: block;
+        position: fixed;
+        left: max(8px, env(safe-area-inset-left, 0px));
+        bottom: max(8px, env(safe-area-inset-bottom, 0px));
+        max-width: calc(100% - 140px);
+        margin: 0;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: rgb(255 255 255 / 88%);
+        color: #293457;
+        font-size: 12px;
+        pointer-events: none;
+        z-index: 100001;
+    }
+    .mobile-panel-open #mobileHelp { display: none; }
+    #myExplorer .xeokit-tabs, #myInspector .xeokit-tabs { height: auto; min-height: 100%; overflow: visible; }
+    #myExplorer .xeokit-tab-content, #myInspector .xeokit-tab-content { height: auto; padding-top: 12px; }
+    #myExplorer .xeokit-btn, #myInspector .xeokit-btn { min-height: 44px; }
+    #myInspector .xeokit-table { overflow-wrap: anywhere; }
 }
 
