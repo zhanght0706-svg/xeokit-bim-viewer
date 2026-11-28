@@ -1,0 +1,26 @@
+{
+  "id": "TGLYF201_2F_MEP",
+  "name": "泰国数据中心 · 201#栋 2F 机电管综",
+  "models": [
+    {
+      "id": "MEP_1010_0001",
+      "name": "DC-TGLYF-201#-2F-MEP-1010.0001"
+    }
+  ],
+  "viewerConfigs": {
+    "backgroundColor": [
+      0.94,
+      0.96,
+      0.98
+    ],
+    "showSpaces": false
+  },
+  "viewerContent": {
+    "modelsLoaded": [
+      "MEP_1010_0001"
+    ]
+  },
+  "viewerState": {
+    "tabOpen": "storeys"
+  }
+}
