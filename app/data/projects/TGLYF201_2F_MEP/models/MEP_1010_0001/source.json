@@ -1,0 +1,11 @@
+{
+  "sourceModel": "DC-TGLYF-201#-2F-MEP-1010.0001.rvt",
+  "exporter": "Autodesk Revit 2026.4",
+  "ifcSchema": "IFC2X3",
+  "exportView": "Coordination View 2.0",
+  "ifcBytes": 324028649,
+  "geometryFile": "geometry.xkt",
+  "converter": "@xeokit/xeokit-convert@1.3.2",
+  "exportFacetingWarningCount": 109,
+  "note": "Revit reported faceting warnings for 109 distinct source element IDs. Detailed geometry should be compared with the original RVT."
+}
